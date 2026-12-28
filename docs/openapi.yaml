@@ -1,0 +1,1194 @@
+openapi: 3.0.3
+info:
+  title: FindBack API
+  version: 1.0.0
+  description: The server has one path, /api. Each entry below includes the r query
+    parameter that selects the action. Add other query parameters with &.
+servers:
+- url: http://127.0.0.1:5000
+paths:
+  /api?r=auth/me:
+    get:
+      summary: Current user and CSRF token
+      operationId: auth_me
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /api?r=auth/register:
+    post:
+      summary: Create account
+      operationId: auth_register
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                phone:
+                  type: string
+                role:
+                  type: string
+              required:
+              - name
+              - email
+              - password
+  /api?r=auth/login:
+    post:
+      summary: Log in
+      operationId: auth_login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                as_admin:
+                  type: boolean
+              required:
+              - email
+              - password
+  /api?r=auth/logout:
+    post:
+      summary: Log out
+      operationId: auth_logout
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+  /api?r=auth/forgot:
+    post:
+      summary: Create reset code
+      operationId: auth_forgot
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              required:
+              - email
+  /api?r=auth/reset:
+    post:
+      summary: Reset password
+      operationId: auth_reset
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                otp:
+                  type: string
+                password:
+                  type: string
+              required:
+              - email
+              - otp
+              - password
+  /api?r=meta:
+    get:
+      summary: Categories, landmarks, meetups, clue prompts
+      operationId: meta
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /api?r=public/feed:
+    get:
+      summary: Recent found items
+      operationId: public_feed
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /api?r=image:
+    get:
+      summary: Report photo
+      operationId: image
+      responses:
+        '200':
+          description: Success
+          content:
+            image/jpeg: {}
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: integer
+  /api?r=items/lost:
+    post:
+      summary: Report lost item
+      operationId: items_lost
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                item_name:
+                  type: string
+                category:
+                  type: string
+                description:
+                  type: string
+                location:
+                  type: string
+                event_at:
+                  type: string
+                photo:
+                  type: string
+                  format: binary
+                clue1:
+                  type: string
+                clue2:
+                  type: string
+                clue3:
+                  type: string
+                clue4:
+                  type: string
+              required:
+              - item_name
+              - description
+              - location
+              - clue1
+              - clue2
+              - clue3
+              - clue4
+  /api?r=items/found:
+    post:
+      summary: Report found item
+      operationId: items_found
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                item_name:
+                  type: string
+                category:
+                  type: string
+                description:
+                  type: string
+                location:
+                  type: string
+                event_at:
+                  type: string
+                photo:
+                  type: string
+                  format: binary
+              required:
+              - item_name
+              - description
+              - location
+  /api?r=dashboard:
+    get:
+      summary: Own summary
+      operationId: dashboard
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=matches:
+    get:
+      summary: Own matches
+      operationId: matches
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=verify/start:
+    post:
+      summary: Start verification
+      operationId: verify_start
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                match_id:
+                  type: integer
+              required:
+              - match_id
+  /api?r=verify/submit:
+    post:
+      summary: Submit answers
+      operationId: verify_submit
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                match_id:
+                  type: integer
+                answers:
+                  type: array
+                  items:
+                    type: integer
+                text_answer:
+                  type: string
+              required:
+              - match_id
+              - answers
+              - text_answer
+  /api?r=chat/messages:
+    get:
+      summary: Messages and handover state
+      operationId: chat_messages
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: match_id
+        in: query
+        required: true
+        schema:
+          type: integer
+      - name: after
+        in: query
+        required: false
+        schema:
+          type: integer
+  /api?r=chat/send:
+    post:
+      summary: Send message
+      operationId: chat_send
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                match_id:
+                  type: integer
+                text:
+                  type: string
+              required:
+              - match_id
+              - text
+  /api?r=handover/meetup:
+    post:
+      summary: Choose meetup
+      operationId: handover_meetup
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                match_id:
+                  type: integer
+                location:
+                  type: string
+              required:
+              - match_id
+              - location
+  /api?r=handover/upi_qr:
+    get:
+      summary: UPI link and QR
+      operationId: handover_upi_qr
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: match_id
+        in: query
+        required: true
+        schema:
+          type: integer
+      - name: amount
+        in: query
+        required: true
+        schema:
+          type: number
+      - name: upi_id
+        in: query
+        required: false
+        schema:
+          type: string
+  /api?r=handover/reward:
+    post:
+      summary: Record reward
+      operationId: handover_reward
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                match_id:
+                  type: integer
+                location:
+                  type: string
+                reward_amount:
+                  type: number
+                reward_method:
+                  type: string
+                reward_upi:
+                  type: string
+                reward_utr:
+                  type: string
+              required:
+              - match_id
+  /api?r=handover/confirm:
+    post:
+      summary: Confirm receipt
+      operationId: handover_confirm
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                match_id:
+                  type: integer
+                location:
+                  type: string
+                reward_amount:
+                  type: number
+                reward_method:
+                  type: string
+                reward_upi:
+                  type: string
+                reward_utr:
+                  type: string
+              required:
+              - match_id
+  /api?r=cashback/summary:
+    get:
+      summary: Cashback summary
+      operationId: cashback_summary
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=cashback/upi:
+    post:
+      summary: Save UPI ID
+      operationId: cashback_upi
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                upi_id:
+                  type: string
+              required:
+              - upi_id
+  /api?r=cashback/claim:
+    post:
+      summary: Request cashback
+      operationId: cashback_claim
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                points:
+                  type: integer
+                upi_id:
+                  type: string
+                match_id:
+                  type: integer
+              required:
+              - points
+  /api?r=cashback/owner_pay:
+    post:
+      summary: Pay or decline request
+      operationId: cashback_owner_pay
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reward_id:
+                  type: integer
+                decision:
+                  type: string
+                utr_ref:
+                  type: string
+                notes:
+                  type: string
+              required:
+              - reward_id
+  /api?r=notifications:
+    get:
+      summary: Latest alerts
+      operationId: notifications
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=notifications/read:
+    post:
+      summary: Mark alerts read
+      operationId: notifications_read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                all:
+                  type: boolean
+                notification_id:
+                  type: integer
+  /api?r=admin/overview:
+    get:
+      summary: Counts (admin)
+      operationId: admin_overview
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=admin/reviews:
+    get:
+      summary: Failed claims (admin)
+      operationId: admin_reviews
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=admin/matches:
+    get:
+      summary: All matches (admin)
+      operationId: admin_matches
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=admin/items:
+    get:
+      summary: All reports (admin)
+      operationId: admin_items
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=admin/users:
+    get:
+      summary: All users (admin)
+      operationId: admin_users
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=admin/audit:
+    get:
+      summary: Audit log (admin)
+      operationId: admin_audit
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=admin/cashback:
+    get:
+      summary: Cashback requests (admin)
+      operationId: admin_cashback
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /api?r=admin/review:
+    post:
+      summary: Decide claim (admin)
+      operationId: admin_review
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                review_id:
+                  type: integer
+                decision:
+                  type: string
+                notes:
+                  type: string
+              required:
+              - review_id
+              - decision
+              - notes
+  /api?r=admin/user_status:
+    post:
+      summary: Suspend or activate (admin)
+      operationId: admin_user_status
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: integer
+                status:
+                  type: string
+              required:
+              - user_id
+              - status
+  /api?r=admin/item_status:
+    post:
+      summary: Close or reopen report (admin)
+      operationId: admin_item_status
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item_id:
+                  type: integer
+                status:
+                  type: string
+              required:
+              - item_id
+              - status
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  schemas:
+    Error:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        error:
+          type: string
+        locked:
+          type: boolean

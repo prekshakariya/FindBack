@@ -1,0 +1,33 @@
+@startuml
+!include style.iuml
+start
+:New lost or found report;
+fork
+  :Photo: fix rotation, resize to 1200 px;
+  :OpenCV features
+  (hashes, histograms, thumbnail, ORB);
+fork again
+  :Name, description, category;
+  :Normalised tokens;
+fork again
+  :Location text;
+  :Coordinates (built-in gazetteer,
+  then Nominatim);
+end fork
+:Compare with every active report of the
+opposite type from other users;
+if (Both reports have a photo?) then (yes)
+  :total = 0.5 image + 0.3 text + 0.2 location;
+else (no)
+  :total = 0.6 text + 0.4 location;
+endif
+if (Categories conflict and text < 25,\nor total < 40?) then (yes)
+  :Discard;
+  stop
+else (no)
+  :Save ai_matches row (potential);
+  :Notify both users;
+  :Show score breakdown on the Matches screen;
+  stop
+endif
+@enduml

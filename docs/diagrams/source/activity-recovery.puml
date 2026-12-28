@@ -1,0 +1,38 @@
+@startuml
+!include style.iuml
+start
+:Owner submits lost report with 4 clues;
+:Finder submits found report;
+if (Score >= 40?) then (no)
+  :Reports stay active;
+  stop
+endif
+:Potential match shown to both;
+:Owner takes one-attempt verification;
+if (All answers correct?) then (yes)
+  :Chat unlocked;
+else (no)
+  :Claim locked;
+  :Administrator reviews;
+  if (Cleared?) then (yes)
+    :Chat unlocked;
+  else (no)
+    :Claim restricted;
+    stop
+  endif
+endif
+:Chat and choose public meetup point;
+if (Owner offers a reward?) then (yes)
+  :Record UPI or cash reward;
+endif
+:Owner confirms receipt;
+:Items recovered, finder +50 points;
+if (Finder has 50+ points and claims cashback?) then (yes)
+  if (Owner pays?) then (yes)
+    :Owner records UTR reference;
+  else (no)
+    :Decline with reason, points returned;
+  endif
+endif
+stop
+@enduml

@@ -1,0 +1,92 @@
+@startuml
+!include style.iuml
+hide methods
+enum Role {
+owner
+finder
+admin
+}
+enum ItemType {
+lost
+found
+}
+enum ItemStatus {
+active
+matched
+recovered
+closed
+}
+enum MatchStatus {
+potential
+verified
+locked
+restricted
+recovered
+}
+class User {
+name
+email
+role : Role
+status
+trustPoints
+}
+class Report {
+trackingId
+type : ItemType
+category
+location
+status : ItemStatus
+}
+class Photo {
+filePath
+features
+}
+class PrivateClue {
+slot : 1..4
+question
+encryptedAnswer
+}
+class Match {
+imageScore
+textScore
+locationScore
+totalScore
+status : MatchStatus
+}
+class Verification {
+attemptCount
+challenge
+status
+}
+class Handover {
+meetupLocation
+rewardAmount
+status
+}
+class Message {
+text
+sentAt
+}
+class AdminReview {
+decision
+notes
+}
+class CashbackClaim {
+pointsUsed
+tier
+amountInr
+status
+}
+User "1" o-- "*" Report : submits
+Report "1" *-- "0..*" Photo
+Report "1" *-- "0..4" PrivateClue : lost only
+Report "1" -- "*" Match : lost side
+Report "1" -- "*" Match : found side
+Match "1" *-- "0..1" Verification
+Match "1" *-- "0..1" Handover
+Match "1" *-- "*" Message
+Verification "1" -- "0..1" AdminReview
+User "1" -- "*" CashbackClaim
+Match "1" -- "*" CashbackClaim
+User -[hidden]- Role
+@enduml

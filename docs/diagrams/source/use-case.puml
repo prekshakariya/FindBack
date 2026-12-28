@@ -1,0 +1,41 @@
+@startuml
+!include style.iuml
+left to right direction
+actor Guest
+actor Member
+actor Owner
+actor Finder
+actor Administrator as Admin
+Owner -|> Member
+Finder -|> Member
+rectangle FindBack {
+  (View recent found items) as U1
+  (Register / log in / reset password) as U2
+  (Report lost or found item) as U3
+  (View dashboard and matches) as U4
+  (Chat after verification) as U5
+  (Choose meetup point) as U6
+  (Verify ownership) as U7
+  (Record optional reward) as U8
+  (Confirm receipt) as U9
+  (Claim trust-point cashback) as U10
+  (Pay or decline cashback) as U11
+  (Review failed claims) as U12
+  (Manage users and reports) as U13
+  (View audit log) as U14
+}
+Guest --> U1
+Guest --> U2
+Member --> U3
+Member --> U4
+Member --> U5
+Member --> U6
+Owner --> U7
+Owner --> U8
+Owner --> U9
+Owner --> U11
+Finder --> U10
+Admin --> U12
+Admin --> U13
+Admin --> U14
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+!include style.iuml
+actor Member
+participant "Web client" as W
+participant "Flask API" as A
+participant "Matching engine" as M
+database DB
+Member -> W : fill report form
+W -> A : POST items/found (or items/lost)
+A -> A : check session, CSRF, fields
+A -> DB : insert item (and encrypted clues if lost)
+opt photo attached
+  A -> A : validate, resize, extract features
+  A -> DB : insert item_images
+end
+A -> M : run_matching(item)
+M -> DB : read active opposite reports
+loop each candidate
+  M -> M : score image, text, location
+  opt total >= 40
+    M -> DB : insert ai_matches, notifications, audit_logs
+  end
+end
+A --> W : tracking_id, matches_found
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+!include style.iuml
+actor Owner
+participant "Web client" as W
+participant "Flask API" as A
+database DB
+actor Administrator as Admin
+Owner -> W : Start verification
+W -> A : POST verify/start {match_id}
+A -> DB : read match and 4 encrypted clues
+A -> A : decrypt, add 3 decoys to clues 1-3
+A -> DB : insert verifications (pending)
+A --> W : questions and options (no answers)
+Owner -> W : answer and confirm
+W -> A : POST verify/submit
+alt all four answers correct
+  A -> DB : match = verified, notify both
+  A --> W : passed, chat unlocked
+else any answer wrong
+  A -> DB : match = locked, insert admin_reviews
+  A -> DB : notify both users and admins
+  A --> W : 403 locked
+  Admin -> A : POST admin/review {cleared | restricted, notes}
+  A -> DB : update match, verification, audit_logs
+end
+@enduml

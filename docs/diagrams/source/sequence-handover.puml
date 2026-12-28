@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+actor Owner
+participant "Flask API" as A
+database DB
+actor Finder
+Owner -> A : POST chat/send
+Finder -> A : GET chat/messages (polled every 4 s)
+Owner -> A : POST handover/meetup {location}
+A -> DB : upsert handovers (pending)
+opt optional reward
+  Owner -> A : GET handover/upi_qr
+  A --> Owner : UPI link and QR image
+  Owner -> A : POST handover/reward
+end
+Owner -> A : POST handover/confirm
+A -> DB : handover completed, match and items recovered
+A -> DB : other potential matches = restricted
+A -> DB : finder trust_points + 50, notify, audit
+A --> Owner : Item marked as recovered
+@enduml
