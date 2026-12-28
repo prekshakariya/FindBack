@@ -1,127 +1,74 @@
-# ShopSphere — Multi-Vendor E-Commerce Platform
+# FindBack: AI-Assisted Lost and Found
 
-ShopSphere is a web-based e-commerce platform that allows multiple independent sellers to list products under one storefront, while customers browse, purchase, and track orders across sellers in a single checkout flow. Sellers also get AI-assisted category suggestions when creating a listing.
+FindBack is a web application that connects people who lose items with people who find them. It suggests possible matches from photos, text and location, then asks the person who reported the loss to pass a one-attempt private-clue check before chat and handover are opened.
 
-This repository is a **sample capstone submission** demonstrating the required documentation format and repository structure. It is not a fully implemented system — code files are stubbed to illustrate project layout, not functionality.
-
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend (web) | React, TypeScript, Tailwind CSS |
-| Backend | Node.js, Express, TypeScript |
-| Database | PostgreSQL |
-| Auth | JWT (access + refresh tokens) |
-| Payments | Razorpay (test mode) |
-| ML (offline training) | Python, scikit-learn |
-| Deployment | Render (backend + DB), Vercel (web frontend) |
+| Web client | HTML, CSS, plain JavaScript (`frontend/web/`) |
+| Backend | Python, Flask (`backend/`) |
+| Database | MySQL 5.7+ or MariaDB 10.3+ |
+| Matching | OpenCV, scikit-learn, Geopy |
+| Security | bcrypt, AES-256-GCM (`cryptography`), CSRF token |
 
-See [`docs/04-TOOLS-AND-TECHNOLOGY.md`](docs/04-TOOLS-AND-TECHNOLOGY.md) for the full stack justification.
+## Setup
 
-## Repository Structure
+You need Python 3.10 or newer and a running MySQL or MariaDB server. The project was tested with Python 3.13 and MariaDB 10.11. The web client is served by the backend, so there is nothing separate to build or start for it.
 
-```
-shopsphere/
-├── README.md
-├── docs/
-│   ├── 01-INTRODUCTION.md
-│   ├── 02-PROJECT-DEFINITION.md
-│   ├── 03-PROJECT-PROFILE.md
-│   ├── 04-TOOLS-AND-TECHNOLOGY.md
-│   ├── 05-FEASIBILITY-STUDY.md
-│   ├── 06-MODULES-OF-THE-SYSTEM.md
-│   ├── 07-FEATURES-OF-THE-SYSTEM.md
-│   ├── 08-USERS-OF-THE-SYSTEM.md
-│   ├── 09-ARCHITECTURE-DIAGRAM.md
-│   ├── 10-UML-DIAGRAMS.md
-│   ├── 11-DATABASE-DESIGN.md
-│   ├── 12-GUI-DESIGN.md
-│   ├── 13-MIS-REPORTS-DESIGN.md
-│   ├── 14-CONCLUSION-AND-FUTURE-SCOPE.md
-│   ├── openapi.yaml
-│   ├── diagrams/
-│   │   └── (diagram images)
-│   ├── screens/
-│   │   └── (mock screen images)
-│   └── Certificate.pdf (provided by the guide after approval)
-├── backend/
-│   ├── src/
-│   │   ├── routes/
-│   │   ├── controllers/
-│   │   ├── models/
-│   │   ├── middleware/
-│   │   └── ml/
-│   ├── .env.example
-│   ├── package.json
-│   └── tsconfig.json
-├── ml/
-│   ├── notebooks/
-│   ├── src/
-│   ├── data/
-│   ├── models/
-│   └── requirements.txt
-└── frontend/
-    └── web/
-        ├── src/
-        │   ├── components/
-        │   ├── pages/
-        │   └── api/
-        ├── .env.example
-        ├── package.json
-        └── tsconfig.json
-```
-
-This project has a web client only, so there is no `frontend/mobile/` folder.
-
-The documents in `docs/` are numbered 01 to 14, in the order they appear in the final project report. The title page, college certificate, acknowledgement, and index are provided by the project guide and are not written in the repository. Once the guide approves the project, the signed certificate is committed as `docs/Certificate.pdf`.
-
-## Getting Started
+### 1. Create the database and sample data
 
 ```bash
-# Backend
 cd backend
-npm install
-cp .env.example .env   # fill in the values listed in .env.example
-npm run migrate
-npm run dev
-
-# Web frontend
-cd frontend/web
-npm install
-cp .env.example .env   # fill in the values listed in .env.example
-npm run dev
+mysql -u root -p < database/findback.sql
 ```
 
-The backend runs on `http://localhost:5000`, the web frontend on `http://localhost:5173`.
+Run this once on a server that has no `findback` database. On Ubuntu, use `sudo mysql < database/findback.sql` if root logs in through the system account. You can also import the file with phpMyAdmin or MySQL Workbench.
 
-**Retraining the category-suggestion model** (optional, the trained model is already included):
+### 2. Configure
 
 ```bash
-cd ml
-pip install -r requirements.txt
-python src/train.py
-python src/export_model.py
+cp .env.example .env
 ```
 
-See section 6.10 of [`docs/06-MODULES-OF-THE-SYSTEM.md`](docs/06-MODULES-OF-THE-SYSTEM.md) for details.
+Set `DB_USER` and `DB_PASSWORD` to a MySQL account that uses a password. Keep `FB_APP_KEY` at its sample value, otherwise the sample private clues cannot be decrypted.
 
-## Documentation Index
+### 3. Install and run
 
-| Section | Document | Covers |
+```bash
+python3 -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python setup_seed.py              # computes image features for the sample photos
+python app.py
+```
+
+Open http://127.0.0.1:5000
+
+### Sample accounts (local demonstration only)
+
+| Role | Email | Password |
 |---|---|---|
-| 1 | [Introduction](docs/01-INTRODUCTION.md) | Background, purpose, overview |
-| 2 | [Project Definition](docs/02-PROJECT-DEFINITION.md) | Problem statement, objectives, scope |
-| 3 | [Project Profile](docs/03-PROJECT-PROFILE.md) | Key project facts at a glance |
-| 4 | [Tools and Technology](docs/04-TOOLS-AND-TECHNOLOGY.md) | Stack with justification, tools, deployment |
-| 5 | [Feasibility Study](docs/05-FEASIBILITY-STUDY.md) | Technical, economic, operational, schedule, legal |
-| 6 | [Modules of the System](docs/06-MODULES-OF-THE-SYSTEM.md) | Modules, API endpoints, ML module |
-| 7 | [Features of the System](docs/07-FEATURES-OF-THE-SYSTEM.md) | Features by role, security features |
-| 8 | [Users of the System](docs/08-USERS-OF-THE-SYSTEM.md) | Roles and permissions |
-| 9 | [Architecture Diagram](docs/09-ARCHITECTURE-DIAGRAM.md) | Architecture, ML pipeline, design decisions |
-| 10 | [UML Diagrams](docs/10-UML-DIAGRAMS.md) | Class, use case, sequence, activity |
-| 11 | [Database Design](docs/11-DATABASE-DESIGN.md) | ER diagram and data dictionary |
-| 12 | [GUI Design](docs/12-GUI-DESIGN.md) | Mock screens |
-| 13 | [MIS Reports Design](docs/13-MIS-REPORTS-DESIGN.md) | Management report designs |
-| 14 | [Conclusion and Future Scope](docs/14-CONCLUSION-AND-FUTURE-SCOPE.md) | Summary, testing, limitations, future scope |
+| Administrator | admin@findback.in | FindBack@Admin123 |
+| Finder | prem@example.com | FindBack@123 |
+| Owner | preksha@example.com | FindBack@123 |
 
-The API specification is in [`docs/openapi.yaml`](docs/openapi.yaml).
+Sample verification answers for the seeded wallet, asked of the owner: `Blue inner stripes`, `Small scratch on the right side`, `Small family photograph inside`, `Ahmedabad Metro card`.
+
+## Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests create and rebuild a separate database named `findback_test`, so the MySQL account needs permission to create it.
+
+## Documentation
+
+The project report is in [`docs/`](docs/), files `01` to `14`. The API specification is [`docs/openapi.yaml`](docs/openapi.yaml).
+
+## Warning
+
+This is a local academic demonstration and must not be exposed to the internet as it is. See the known security gaps in section 7.4.
