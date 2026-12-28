@@ -1,8 +1,21 @@
-node_modules/
+# Environment & secrets
 .env
-dist/
-coverage/
-ml/data/raw/
-__pycache__/
+
+# Python virtual environment & bytecode
+venv/
 .venv/
-.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs & runtime uploads (keep bundled seed photos)
+storage/logs/*.log
+*.log
+storage/uploads/*
+!storage/uploads/.gitkeep
+!storage/uploads/seed_lost_wallet.jpg
+!storage/uploads/seed_found_wallet.jpg
+
+# Archives & OS/editor clutter
+*.zip
+.DS_Store
