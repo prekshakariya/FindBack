@@ -1,0 +1,6 @@
+{
+  "name": "findback-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FindBack web client. Plain HTML, CSS and JavaScript with no build step or npm dependencies; served by the Flask app in backend/."
+}
